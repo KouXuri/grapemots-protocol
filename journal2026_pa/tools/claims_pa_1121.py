@@ -330,12 +330,15 @@ rose = [k for k, (a, b, _, _) in ee.items() if abs(b) > abs(a)]
 flips = sorted((pct(a), pct(b)) for k, (a, b, _, _) in ee.items() if a * b < 0 and abs(abs(b) - abs(a)) < 0.03)
 fell = [k for k, (a, b, _, _) in ee.items() if abs(b) < abs(a) and (pct(a), pct(b)) not in flips]
 under = [ee[k][0] for k in fell]
-add("Results 5", "Supplying misses added duplicates in all 12; |e| rose only at s1280/annotated rate (+7 -> +45); sign reversed in two "
-    "(-37 -> +37, -21 -> +19); fell in nine that had under-counted by 50-94%", "12; s1280|d1 +7->+45; (-37,+37) (-21,+19); 9, 50-94",
+sign = [k for k, (a, b, _, _) in ee.items() if a < 0 <= b]
+add("Results 5", "Supplying misses added duplicates in all 12; |e| rose only at s1280/annotated rate (+7 -> +45); in the 11 that "
+    "under-counted |e| fell in the nine at 50-94% and barely changed in two (-37 -> +37, -21 -> +19); four of 11 became over-counts",
+    "12; s1280|d1 +7->+45; 9, 50-94; (-37,+37) (-21,+19); 4",
     f"D up in {sum(d1 > d0 for _, _, d0, d1 in ee.values())}; rose {rose} {[(pct(ee[k][0]), pct(ee[k][1])) for k in rose]}; flips {flips}; "
-    f"fell {len(fell)}, {100*max(under):.2f} to {100*min(under):.2f}",
+    f"fell {len(fell)}, {100*max(under):.2f} to {100*min(under):.2f}; under->over {len(sign)}",
     sum(d1 > d0 for _, _, d0, d1 in ee.values()) == 12 and rose == ["s1280|d1"] and (pct(ee["s1280|d1"][0]), pct(ee["s1280|d1"][1])) == (7, 45)
-    and flips == [(-37, 37), (-21, 19)] and len(fell) == 9 and (pct(-max(under)), pct(-min(under))) == (50, 94),
+    and flips == [(-37, 37), (-21, 19)] and len(fell) == 9 and (pct(-max(under)), pct(-min(under))) == (50, 94)
+    and sum(a < 0 for a, _, _, _ in ee.values()) == 11 and all(abs(b) <= abs(a) for a, b, _, _ in ee.values() if a < 0) and len(sign) == 4,
     "external_checks_1122.json: substitution_apple", "external_summary_1122.py")
 
 # AgriSORT (Lazio) grape sequences, queued by Codex as runs/pa_lazio_1122 (same five associators, reference boxes at 0.9)
@@ -537,6 +540,144 @@ add("Abstract", "Nine detector sets (six YOLO26s, three YOLO26m) matched 22-37% 
     f"{min(pooled9)}-{max(pooled9)}; {worse}/24 + {mm['H6c']['worse']}/12; rho {mm['H6b']['rho']}",
     (pct(min(pooled9)), pct(max(pooled9))) == (22, 37) and worse == 24 and mm["H6c"]["worse"] == 12 and mm["H6b"]["rho"] >= 0.700,
     "supplementary_checks_1121.json: recall_s3072; pa_followup_readout_1127.json: M", "pa_followup_readout_1127.py")
+
+# ------------------------------------------------------------------ 29 November: third review round (ledger 10.28.17, 第三轮审稿)
+K8, RR8, SP8 = J("review_checks_1128.json"), J("review_runs_1128.json"), J("ownerless_spotcheck_1128.json")
+pr = K8["precision_s3072"]
+p6 = [pr[f"{f}_s{sd}"]["precision"] for f in ("crop", "whole") for sd in (0, 1, 2)]
+add("Results 2", "Six YOLO26s sets at sigma 3072: precision 52-57% (IoU 0.5, confidence >= 0.25)", "52-57%", f"{min(p6)}-{max(p6)}",
+    (pct(min(p6)), pct(max(p6))) == (52, 57), "review_checks_1128.json: precision_s3072", "review_checks_1128.py")
+fc = K8["fuse_control"]
+add("Results 2", "Seed-0 whole frame, 15 Hz: misses supplied +0.50 -> +2.38; with every box at 0.9 +1.27; fusion off +0.56 -> +1.17",
+    "+0.50; +2.38; +1.27; +0.56; +1.17", f"{fc['none|fuse']['e15']}; {fc['miss|fuse']['e15']}; {fc['miss+score|fuse']['e15']}; "
+    f"{fc['none|nofuse']['e15']}; {fc['miss|nofuse']['e15']}",
+    (r2(fc["none|fuse"]["e15"]), r2(fc["miss|fuse"]["e15"]), r2(fc["miss+score|fuse"]["e15"]), r2(fc["none|nofuse"]["e15"]),
+     r2(fc["miss|nofuse"]["e15"])) == (0.50, 2.38, 1.27, 0.56, 1.17), "nofuse_control_1120.json via review_checks_1128.json: fuse_control",
+    "review_checks_1128.py")
+ex = K8["exposure"]["switch_rates"]
+mv = [ex[t]["multi_view"]["per_1000"] for t in TRK]; fr_ = [ex[t]["frontal"]["per_1000"] for t in TRK]; rt = [ex[t]["ratio"] for t in TRK]
+vd = K8["exposure"]["videos"]
+add("Methods; Results 1", "Switches in view per 1,000 presence steps: multi-view 3.3-18.8, frontal 0.8-6.0, ratio 3.1-4.1; frontal: 8 of 256 "
+    "trajectories returned after shorter gaps, none after 2 s", "3.3-18.8; 0.8-6.0; 3.1-4.1; 8 of 256",
+    f"{mv}; {fr_}; {rt}; {sum(vd[f'NoPathPlanning_{i}']['reappear_any'] for i in (1, 2, 3))} of "
+    f"{sum(vd[f'NoPathPlanning_{i}']['trajectories'] for i in (1, 2, 3))}",
+    (hu(min(mv), 1), hu(max(mv), 1), hu(min(fr_), 1), hu(max(fr_), 1), hu(min(rt), 1), hu(max(rt), 1)) == (3.3, 18.8, 0.8, 6.0, 3.1, 4.1)
+    and sum(vd[f"NoPathPlanning_{i}"]["reappear_any"] for i in (1, 2, 3)) == 8
+    and sum(vd[f"NoPathPlanning_{i}"]["trajectories"] for i in (1, 2, 3)) == 256
+    and sum(vd[f"NoPathPlanning_{i}"]["reappear_ge_2s"] for i in (1, 2, 3)) == 0,
+    "review_checks_1128.json: exposure", "review_checks_1128.py")
+ap = RR8["A"]
+add("Methods; Results 1; Discussion", "Deep OC-SORT with embeddings off: same count and duplicate classes at 15 Hz (rule A: appearance did "
+    "not reduce them); per-frame output differed in 10 of 40 runs, count by at most 2", "same",
+    f"{ap['runs']['embeddings_on']['multi_view']} vs {ap['runs']['embeddings_off']['multi_view']}; {ap['per_run']}",
+    ap["runs"]["embeddings_on"] == ap["runs"]["embeddings_off"] and all(v.startswith("appearance did not") for v in ap["verdict"].values()),
+    "review_runs_1128.json: A", "review_runs_readout_1128.py")
+iv = K8["interventions"]; rl = K8["relink"]["buf150"]
+add("Results 1", "Relaxed gate: AssA 0.71 -> 0.78, tracks over two bunches 91 -> 71 (reference boxes), 41 -> 62 (real, sigma 3072); "
+    "retention x5: 0 of the 71 absences of 30-149 frames ended on the earlier track",
+    "0.71 -> 0.78; 91 -> 71; 41 -> 62; 0 of 71",
+    f"{iv['default']['reference_boxes']['AssA_median']} -> {iv['gate095']['reference_boxes']['AssA_median']}; "
+    f"{iv['default']['reference_boxes']['multi']} -> {iv['gate095']['reference_boxes']['multi']}; "
+    f"{iv['default']['real']['multi']} -> {iv['gate095']['real']['multi']}; {rl['30-149|same_track']} of {rl['30-149']} "
+    f"({rl['30-149|both_matched']} matched on both sides)",
+    (r2(iv["default"]["reference_boxes"]["AssA_median"]), r2(iv["gate095"]["reference_boxes"]["AssA_median"])) == (0.71, 0.78)
+    and (iv["default"]["reference_boxes"]["multi"], iv["gate095"]["reference_boxes"]["multi"]) == (91, 71)
+    and (iv["default"]["real"]["multi"], iv["gate095"]["real"]["multi"]) == (41, 62)
+    and (rl["30-149|same_track"], rl["30-149"], rl["30-149|both_matched"]) == (0, 71, 71),
+    "review_checks_1128.json: interventions, relink", "review_checks_1128.py")
+mg = K8["merges"]
+add("Results 3", "7.4% of the tracks of the 840 arms matched two or more reference trajectories (6.4% in the 103 arms within 10%)",
+    "7.4%; 6.4%", f"{mg['all_arms']['multi']}/{mg['all_arms']['tracks']}; {mg['near_zero']['multi']}/{mg['near_zero']['tracks']} (n {mg['near_zero']['arms']})",
+    (pct(mg["all_arms"]["multi"] / mg["all_arms"]["tracks"], 1), pct(mg["near_zero"]["multi"] / mg["near_zero"]["tracks"], 1),
+     mg["near_zero"]["arms"]) == (7.4, 6.4, 103),
+    "review_checks_1128.json: merges", "review_checks_1128.py")
+op = RR8["O"]; oprows = {sd: op["sets"][sd]["rows"] for sd in op["sets"]}
+rec0 = [oprows[k]["0.25"]["recall"] for k in oprows]; rec5 = [oprows[k]["0.55"]["recall"] for k in oprows]
+pre0 = [oprows[k]["0.25"]["precision"] for k in oprows]; pre5 = [oprows[k]["0.55"]["precision"] for k in oprows]
+e0 = [oprows[k]["0.25"]["arms"]["1"]["e"] for k in oprows]; e5 = [oprows[k]["0.55"]["arms"]["1"]["e"] for k in oprows]
+dc0 = [oprows[k]["0.25"]["arms"]["1"]["D_per_covered"] for k in oprows]; dc5 = [oprows[k]["0.55"]["arms"]["1"]["D_per_covered"] for k in oprows]
+add("Methods; Results 2; Abstract; Discussion", "Thresholds 0.25 -> 0.55 (fixed before the runs): recall 22-36% -> 5-20%, precision 52-57% -> "
+    "58-69%; e at 15 Hz +0.70..+1.67 -> -0.47..+0.41; e and D/G fall at every step in 6 of 6 sets (rule O); D/(G-M) 1.14-1.25 -> 0.67-0.95",
+    "22-36 -> 5-20; 52-57 -> 58-69; +0.70..+1.67 -> -0.47..+0.41; 6/6; 1.14-1.25 -> 0.67-0.95",
+    f"{min(rec0)}-{max(rec0)} -> {min(rec5)}-{max(rec5)}; {min(pre0)}-{max(pre0)} -> {min(pre5)}-{max(pre5)}; "
+    f"{min(e0)}..{max(e0)} -> {min(e5)}..{max(e5)}; {op['both_fall']}/6 ({op['verdict']}); {min(dc0)}-{max(dc0)} -> {min(dc5)}-{max(dc5)}",
+    (pct(min(rec0)), pct(max(rec0)), pct(min(rec5)), pct(max(rec5))) == (22, 36, 5, 20)
+    and (pct(min(pre0)), pct(max(pre0)), pct(min(pre5)), pct(max(pre5))) == (52, 57, 58, 69)
+    and (r2(min(e0)), r2(max(e0)), r2(min(e5)), r2(max(e5))) == (0.70, 1.67, -0.47, 0.41)
+    and op["both_fall"] == 6 and op["verdict"] == "holds within a detector"
+    and (r2(min(dc0)), r2(max(dc0)), r2(min(dc5)), r2(max(dc5))) == (1.14, 1.25, 0.67, 0.95),
+    "review_runs_1128.json: O", "review_runs_readout_1128.py; operating_points_1128.py")
+rs8 = K8["reference_spread"]
+add("Results 4; Discussion", "Reference counts vary between vines by 26% (coefficient of variation)", "26%", str(rs8["cv"]),
+    pct(rs8["cv"]) == 26, "review_checks_1128.json: reference_spread", "review_checks_1128.py")
+fo = K8["independent_folds"]; lv = K8["leave_vine_out"]
+add("Results 4", "Independent detectors: ratio beat the two-vine mean for 3 of 7 targets at each rate; largest errors 154% (PP6, 15 Hz) and "
+    "165% (PP8, 1.9 Hz); with any target left out never better at both median and p90", "3/7; 154%; 165%; never",
+    f"{sum(f['ratio15_beats'] for f in fo)}/{sum(f['ratio19_beats'] for f in fo)}; {fo[4]['ratio15']}; {fo[6]['ratio19']}",
+    sum(f["ratio15_beats"] for f in fo) == 3 and sum(f["ratio19_beats"] for f in fo) == 3 and pct(fo[4]["ratio15"]) == 154
+    and pct(fo[6]["ratio19"]) == 165 and max(abs(f["ratio15"]) for f in fo) == abs(fo[4]["ratio15"])
+    and max(abs(f["ratio19"]) for f in fo) == abs(fo[6]["ratio19"])
+    and not any(lv[v]["independent"][r]["median"] < lv[v]["independent"]["mean_two"]["median"]
+                and lv[v]["independent"][r]["p90"] < lv[v]["independent"]["mean_two"]["p90"]
+                for v in lv for r in ("ratio_d1", "ratio_d8")),
+    "review_checks_1128.json: independent_folds, leave_vine_out", "review_checks_1128.py")
+w6 = lv["PathPlanning_6"]
+others = [v for v in lv if v not in ("all", "PathPlanning_6")]
+add("Results 4; Discussion", "Without PP6 the straight line beats the mean (0.18 / 0.47 against 0.24 / 0.48); leaving out any other vine "
+    "changes neither result; the ratio never beats it", "0.18 / 0.47; 0.24 / 0.48",
+    f"{w6['line']['median']} / {w6['line']['p90']}; {w6['mean_of_others']['median']} / {w6['mean_of_others']['p90']}",
+    (r2(w6["line"]["median"]), r2(w6["line"]["p90"]), r2(w6["mean_of_others"]["median"]), r2(w6["mean_of_others"]["p90"])) == (0.18, 0.47, 0.24, 0.48)
+    and w6["line"]["beats_baseline_both"] and not any(lv[v]["line"]["beats_baseline_both"] for v in others + ["all"])
+    and not any(lv[v]["ratio"]["beats_baseline_both"] for v in lv),
+    "review_checks_1128.json: leave_vine_out", "review_checks_1128.py")
+pv8 = K8["per_vine"]
+tab_a = {"PathPlanning_2": (45, 0.31, 0.24, 0.66, 0.16, 0.37, 0.58, 99), "PathPlanning_3": (57, 0.51, 0.23, 0.58, 0.31, 0.24, 0.21, 53),
+         "PathPlanning_4": (93, 0.35, 0.21, 0.58, 0.34, 0.38, 0.32, 45), "PathPlanning_5": (84, 0.46, 0.50, 0.37, 0.25, 0.13, 0.23, 76),
+         "PathPlanning_6": (51, 1.31, 1.41, 0.31, 0.11, 1.76, 0.38, 2), "PathPlanning_7": (65, 0.34, 0.46, 0.51, 0.21, 0.25, 0.04, 12),
+         "PathPlanning_8": (77, 0.13, 0.68, 0.62, 0.19, 0.24, 0.15, 22)}
+got_a = {v: (x["G"], r2(x["U"]), r2(x["D"]), r2(x["M"]), r2(x["AssA"]), r2(x["ratio_median"]), r2(x["mean_of_others"]),
+             x["ratio_beats_mean"]) for v, x in pv8.items()}
+add("Table 3a; Results 4", "Per vine: G, U/G, D/G, M/G, AssA, ratio error, mean-of-six error, configurations where the ratio beat the mean "
+    "(2 for PP6 to 99 for PP2); PP6 U/G 1.31, D/G 1.41 against at most 0.51 and 0.68", "table",
+    str(got_a), got_a == tab_a and max(pv8[v]["U"] for v in pv8 if v != "PathPlanning_6") < 0.515
+    and hu(max(pv8[v]["D"] for v in pv8 if v != "PathPlanning_6"), 2) == 0.68,
+    "review_checks_1128.json: per_vine", "review_checks_1128.py")
+tab_b = {"PathPlanning_2": (0.17, -0.31, 0.67), "PathPlanning_3": (-0.25, -0.29, 0.55), "PathPlanning_4": (-0.57, -0.43, -0.27),
+         "PathPlanning_5": (-0.34, -0.06, -0.31), "PathPlanning_6": (1.54, 0.80, 0.39), "PathPlanning_7": (0.00, -0.37, -0.06),
+         "PathPlanning_8": (1.34, 1.65, -0.34)}
+got_b = {f["target"]: (r2(f["ratio15"]) + 0.0, r2(f["ratio19"]), r2(f["mean_two"])) for f in fo}
+folds_ok = [(f["target"][-1], sorted(x[-1] for x in f["training"]), f["selection"][-1], sorted(x[-1] for x in f["calibration"])) for f in fo]
+add("Table 3b", "Independent folds: training (with PP1), selection and calibration vines; signed errors at 15 and 1.9 Hz and of the two-vine mean",
+    "table", f"{got_b}; {folds_ok}",
+    got_b == tab_b and folds_ok == [("2", ["1", "6", "7", "8"], "5", ["3", "4"]), ("3", ["1", "2", "7", "8"], "6", ["4", "5"]),
+                                    ("4", ["1", "2", "3", "8"], "7", ["5", "6"]), ("5", ["1", "2", "3", "4"], "8", ["6", "7"]),
+                                    ("6", ["1", "3", "4", "5"], "2", ["7", "8"]), ("7", ["1", "4", "5", "6"], "3", ["2", "8"]),
+                                    ("8", ["1", "5", "6", "7"], "4", ["2", "3"])],
+    "review_checks_1128.json: independent_folds", "review_checks_1128.py")
+spx = K8["spearman_exact"]
+add("Methods; Results 4", "Spearman per configuration, mid-ranks, exact permutation over 5,040 orderings: highest rho 0.75, p = 0.066; none < 0.05",
+    "0.75; 0.066", f"{spx['max_rho']}; {spx['max_rho_p']}; below 0.05: {spx['below_005']}; median {spx['median_rho']}",
+    (r2(spx["max_rho"]), hu(spx["max_rho_p"], 3), spx["below_005"], r2(spx["median_rho"])) == (0.75, 0.066, 0, 0.32),
+    "review_checks_1128.json: spearman_exact", "review_checks_1128.py")
+po = K8["ownerless_position"]; p6r = K8["pp6"]
+oth = [v for v in po if v != "PathPlanning_6"]
+four_k = [v for v in oth if v != "PathPlanning_3"]           # PP3 is 1080p
+add("Results 4; Limitations", "PP6: 39 of 72 ownerless tracks mostly inside a reference box (1-11 elsewhere); reference boxes median 9,700 "
+    "against 4,500-6,000 px; spot check 14 of 20 on part of an annotated bunch, 6 inside a box of touching bunches; 5 (PP6) and 2 (PP8) "
+    "bunches without annotation; 18 of 51 bunches returned; over-counted after calibration in 120, before in 115 of 120",
+    "39 of 72; 1-11; 9,700; 4,500-6,000; 14/20, 6; 5, 2; 18 of 51; 120; 115",
+    f"{po['PathPlanning_6']['mostly_inside_a_reference']} of {po['PathPlanning_6']['ownerless']}; "
+    f"{min(po[v].get('mostly_inside_a_reference', 0) for v in oth)}-{max(po[v].get('mostly_inside_a_reference', 0) for v in oth)}; "
+    f"{po['PathPlanning_6']['median_reference_area_px']}; {[po[v]['median_reference_area_px'] for v in four_k]}; "
+    f"{SP8['counts']}; {p6r['ratio_over']}; {120 - len(p6r['raw_under'])}",
+    (po["PathPlanning_6"]["mostly_inside_a_reference"], po["PathPlanning_6"]["ownerless"]) == (39, 72)
+    and (min(po[v].get("mostly_inside_a_reference", 0) for v in oth), max(po[v].get("mostly_inside_a_reference", 0) for v in oth)) == (1, 11)
+    and hu(po["PathPlanning_6"]["median_reference_area_px"], -2) == 9700
+    and (hu(min(po[v]["median_reference_area_px"] for v in four_k), -2), hu(max(po[v]["median_reference_area_px"] for v in four_k), -2)) == (4500, 6000)
+    and SP8["counts"]["PathPlanning_6"]["b"] == 14 and SP8["counts"]["PathPlanning_6"]["a"] == 5 and SP8["counts"]["PathPlanning_8"]["a"] == 2
+    and "6 of the 14" in SP8["notes"]["PathPlanning_6"] and K8["exposure"]["videos"]["PathPlanning_6"]["reappear_ge_2s"] == 18
+    and p6r["ratio_over"] == 120 and 120 - len(p6r["raw_under"]) == 115,
+    "review_checks_1128.json: ownerless_position, pp6, exposure; ownerless_spotcheck_1128.json", "review_checks_1128.py; ownerless_sheet_1128.py")
 
 out_csv = RES / "claims_pa_1121.csv"
 with out_csv.open("w", newline="") as fh:

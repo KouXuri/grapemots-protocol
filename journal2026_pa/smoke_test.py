@@ -47,6 +47,8 @@ STEPS = [  # (command, frozen outputs it rewrites)
     (["assa_1125.py"], ["assa_1125.json"]),
     (["review_checks_1125.py"], ["review_checks_1125.json"]),
     (["pa_followup_readout_1127.py"], ["pa_followup_readout_1127.json"]),
+    (["review_checks_1128.py"], ["review_checks_1128.json"]),
+    (["review_runs_readout_1128.py"], ["review_runs_1128.json"]),
     (["claims_pa_1121.py"], ["claims_pa_1121.csv"]),
 ]
 bad = []

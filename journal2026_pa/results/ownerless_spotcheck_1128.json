@@ -1,0 +1,274 @@
+{
+ "rule": "ledger 10.28.17, 第三轮审稿, rule V (written before the sheets were drawn)",
+ "sheets": "runs/pa_review_1128/ownerless/{video}_{1..5}.jpg (tools/ownerless_sheet_1128.py, seed 0; GrapeMOTS imagery, not archived)",
+ "rater": "one rater, visual, from the sheets; a spot check only",
+ "categories": {
+  "a": "bunch without an annotation (not annotated, or on a neighbouring vine; one frame cannot tell which)",
+  "b": "box on part of an annotated bunch, or one box over two annotated bunches (IoU below 0.5 with each)",
+  "d": "not a bunch (yellowed leaf, foliage, blur)"
+ },
+ "labels": {
+  "PathPlanning_6": [
+   {
+    "n": 1,
+    "track": 74,
+    "frames": 3,
+    "label": "b"
+   },
+   {
+    "n": 2,
+    "track": 90,
+    "frames": 6,
+    "label": "b"
+   },
+   {
+    "n": 3,
+    "track": 119,
+    "frames": 1,
+    "label": "b"
+   },
+   {
+    "n": 4,
+    "track": 416,
+    "frames": 7,
+    "label": "a"
+   },
+   {
+    "n": 5,
+    "track": 464,
+    "frames": 1,
+    "label": "b"
+   },
+   {
+    "n": 6,
+    "track": 902,
+    "frames": 7,
+    "label": "b"
+   },
+   {
+    "n": 7,
+    "track": 1024,
+    "frames": 39,
+    "label": "b"
+   },
+   {
+    "n": 8,
+    "track": 1076,
+    "frames": 1,
+    "label": "b"
+   },
+   {
+    "n": 9,
+    "track": 1191,
+    "frames": 2,
+    "label": "b"
+   },
+   {
+    "n": 10,
+    "track": 1200,
+    "frames": 13,
+    "label": "b"
+   },
+   {
+    "n": 11,
+    "track": 1377,
+    "frames": 1,
+    "label": "b"
+   },
+   {
+    "n": 12,
+    "track": 1431,
+    "frames": 40,
+    "label": "b"
+   },
+   {
+    "n": 13,
+    "track": 1479,
+    "frames": 26,
+    "label": "a"
+   },
+   {
+    "n": 14,
+    "track": 1519,
+    "frames": 26,
+    "label": "b"
+   },
+   {
+    "n": 15,
+    "track": 1547,
+    "frames": 3,
+    "label": "d"
+   },
+   {
+    "n": 16,
+    "track": 1548,
+    "frames": 10,
+    "label": "b"
+   },
+   {
+    "n": 17,
+    "track": 1564,
+    "frames": 6,
+    "label": "a"
+   },
+   {
+    "n": 18,
+    "track": 1671,
+    "frames": 30,
+    "label": "a"
+   },
+   {
+    "n": 19,
+    "track": 1673,
+    "frames": 28,
+    "label": "b"
+   },
+   {
+    "n": 20,
+    "track": 1686,
+    "frames": 3,
+    "label": "a"
+   }
+  ],
+  "PathPlanning_8": [
+   {
+    "n": 1,
+    "track": 1,
+    "frames": 38,
+    "label": "b"
+   },
+   {
+    "n": 2,
+    "track": 132,
+    "frames": 1,
+    "label": "a"
+   },
+   {
+    "n": 3,
+    "track": 147,
+    "frames": 6,
+    "label": "b"
+   },
+   {
+    "n": 4,
+    "track": 241,
+    "frames": 3,
+    "label": "b"
+   },
+   {
+    "n": 5,
+    "track": 404,
+    "frames": 13,
+    "label": "b"
+   },
+   {
+    "n": 6,
+    "track": 413,
+    "frames": 11,
+    "label": "a"
+   },
+   {
+    "n": 7,
+    "track": 419,
+    "frames": 1,
+    "label": "d"
+   },
+   {
+    "n": 8,
+    "track": 463,
+    "frames": 3,
+    "label": "d"
+   },
+   {
+    "n": 9,
+    "track": 465,
+    "frames": 2,
+    "label": "b"
+   },
+   {
+    "n": 10,
+    "track": 487,
+    "frames": 47,
+    "label": "b"
+   },
+   {
+    "n": 11,
+    "track": 554,
+    "frames": 2,
+    "label": "b"
+   },
+   {
+    "n": 12,
+    "track": 565,
+    "frames": 9,
+    "label": "b"
+   },
+   {
+    "n": 13,
+    "track": 575,
+    "frames": 2,
+    "label": "b"
+   },
+   {
+    "n": 14,
+    "track": 631,
+    "frames": 2,
+    "label": "d"
+   },
+   {
+    "n": 15,
+    "track": 694,
+    "frames": 1,
+    "label": "d"
+   },
+   {
+    "n": 16,
+    "track": 713,
+    "frames": 14,
+    "label": "d"
+   },
+   {
+    "n": 17,
+    "track": 735,
+    "frames": 14,
+    "label": "d"
+   },
+   {
+    "n": 18,
+    "track": 749,
+    "frames": 2,
+    "label": "d"
+   },
+   {
+    "n": 19,
+    "track": 756,
+    "frames": 1,
+    "label": "d"
+   },
+   {
+    "n": 20,
+    "track": 803,
+    "frames": 3,
+    "label": "d"
+   }
+  ]
+ },
+ "counts": {
+  "PathPlanning_6": {
+   "a": 5,
+   "b": 14,
+   "d": 1,
+   "ownerless_total": 72
+  },
+  "PathPlanning_8": {
+   "a": 2,
+   "b": 9,
+   "d": 9,
+   "ownerless_total": 22
+  }
+ },
+ "notes": {
+  "PathPlanning_6": "6 of the 14 'b' boxes (sampled 6, 7, 9, 12, 14, 19) lie inside an annotated box that encloses two or more touching bunches",
+  "PathPlanning_8": "4 of the 9 'b' boxes (sampled 1, 11, 12, 13) span two separately annotated bunches; 7 of the 9 'd' are yellowed leaves"
+ }
+}
