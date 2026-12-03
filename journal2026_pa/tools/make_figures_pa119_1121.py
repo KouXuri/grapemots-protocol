@@ -11,12 +11,14 @@ Colours (2026-11-28, the authors' figure rule: no orange, one hue in steps of li
 reference marks and distributions. Series are also told apart by marker, fill or hatch, so they read in greyscale.
 Until 2026-11-27 the figures used Okabe-Ito blue, vermilion and green.
 
-Main text   Fig1.pdf/.eps  association alone (results/oracle_trackers_summary_1120.json)
-            Fig2.pdf/.eps  missed bunches supplied alone (results/error_sources_summary_s3072.json)
-            Fig3.pdf/.eps  error terms by interval; count error against coverage (results/journal_numbers.json,
+Main text   (Fig1, the video frames, and Fig2, the study design: tools/make_figures_pa_design_1203.py)
+            Fig3.pdf/.eps  association alone (results/oracle_trackers_summary_1120.json)
+            Fig4.pdf/.eps  missed bunches supplied alone (results/error_sources_summary_s3072.json)
+            Fig5.pdf/.eps  error terms by interval; count error against coverage (results/journal_numbers.json,
                            results/crop_vs_whole.json)
-            Fig4.pdf/.eps  vine-level error before and after calibration (tools/calibration_transfer_1120.py
+            Fig6.pdf/.eps  vine-level error before and after calibration (tools/calibration_transfer_1120.py
                            records, results/calibration_robustness_1121.json)
+            (numbered Fig1-Fig4 until 2026-12-03, when the two figures above were added in front)
 Online Resource 1   FigS1.pdf  interval bracket of the sign change (results/journal_numbers.json)
                     FigS2.pdf  HOTA by interval; highest-HOTA vs smallest-|e| arm (results/identity_metrics.json)
 Output folder: figures/pa_submission/.
@@ -115,7 +117,7 @@ a2.set_xlabel("Duplicates per reference trajectory")
 a2.legend(loc="upper right", handlelength=1.2, borderaxespad=0.1)
 label(a2, "b")
 a2.tick_params(axis="y", length=0)
-save(fig, "Fig1")
+save(fig, "Fig3")
 
 # ----------------------------------------------------------------------------- Fig. 2
 S = json.loads((RES / "error_sources_summary_s3072.json").read_text())
@@ -151,7 +153,7 @@ fig.legend(handles=[Line2D([], [], marker="o", color=DARK, ls="", ms=3.8, label=
                     Line2D([], [], color=GREY, ls=(0, (3, 2)), lw=0.8, label="Reference boxes")],
            loc="lower center", bbox_to_anchor=(0.55, 0.955), ncol=3, columnspacing=1.0, handlelength=1.6)
 fig.subplots_adjust(left=0.2, right=0.985)   # keep the row labels inside the 119-mm canvas (tight bbox was 120.4 mm)
-save(fig, "Fig2")
+save(fig, "Fig4")
 
 # ----------------------------------------------------------------------------- Fig. 3
 fig, (a, b) = plt.subplots(1, 2, figsize=(W, 46 * MM), gridspec_kw=dict(wspace=0.38, width_ratios=[1, 1.05]))
@@ -191,7 +193,7 @@ b.set_xlim(0, 1)
 b.set_xticks([0, 0.25, 0.5, 0.75, 1.0], ["0", "0.25", "0.5", "0.75", "1"])
 b.legend(loc="upper left", markerscale=1.4, borderaxespad=0.1, handletextpad=0.2)
 label(b, "b")
-save(fig, "Fig3")
+save(fig, "Fig5")
 
 # ----------------------------------------------------------------------------- Fig. 4
 NS = runpy.run_path(str(HERE / "tools/calibration_transfer_1120.py"), run_name="calib")
@@ -231,7 +233,7 @@ label(b2, "b")
 fig.legend(handles=[plt.Rectangle((0, 0), 1, 1, facecolor=LIGHT, edgecolor=GREY, lw=0.6, label="All 120 configurations"),
                     Line2D([], [], marker="D", color=DARK, ls="", ms=3.8, label="Configuration chosen on the other six vines")],
            loc="upper center", bbox_to_anchor=(0.5, -0.09), ncol=2, handlelength=1.2, columnspacing=1.2)
-save(fig, "Fig4")
+save(fig, "Fig6")
 
 # ----------------------------------------------------------------------------- Fig. S1 (sign-change maps)
 cats = ["<1", "(1,2)", "(2,4)", "(4,8)", ">8"]

@@ -679,6 +679,47 @@ add("Results 4; Limitations", "PP6: 39 of 72 ownerless tracks mostly inside a re
     and p6r["ratio_over"] == 120 and 120 - len(p6r["raw_under"]) == 115,
     "review_checks_1128.json: ownerless_position, pp6, exposure; ownerless_spotcheck_1128.json", "review_checks_1128.py; ownerless_sheet_1128.py")
 
+# ------------------------------------------------------------------ 3 December: data figure, study design, PP1
+FJ = J("folds_1203.json")
+ORC = HERE.parent / "runs/oracle_cadence_1119/botsort_gmc"
+def _orc(v):
+    return json.loads((ORC / f"{v}_d1_o0.json").read_text())["videos"][0]
+per_frame = {v: st.fmean(len(x) for x in _orc(v)["frame_gt_ids"]) for v in [f"PathPlanning_{i}" for i in range(1, 9)]}
+pp1 = _orc("PathPlanning_1")
+test_pf = [per_frame[f"PathPlanning_{i}"] for i in range(2, 9)]
+RA8 = J("reentry_analysis_1120.json")["dataset"]
+add("Methods", "PP1 annotated at 30 Hz, 29 bunches, about five per frame against 16 to 41 on the test videos; never a test video, "
+    "in every training set (crop 21 folds, whole frame 7)", "30 Hz; 29; 5; 16-41",
+    f"{RA8['PathPlanning_1']['hz']} Hz; {len({g for f in pp1['frame_gt_ids'] for g in f})}; {per_frame['PathPlanning_1']:.2f}; "
+    f"{min(test_pf):.2f}-{max(test_pf):.2f}",
+    RA8["PathPlanning_1"]["hz"] == 30.0 and len({g for f in pp1["frame_gt_ids"] for g in f}) == 29
+    and hu(per_frame["PathPlanning_1"], 0) == 5 and (hu(min(test_pf), 0), hu(max(test_pf), 0)) == (16, 41)
+    and all("PathPlanning_1" in r["train"] and r["test"] != "PathPlanning_1" for fam in ("crop", "whole") for r in FJ[fam]),
+    "reentry_analysis_1120.json; runs/oracle_cadence_1119 (frame_gt_ids); folds_1203.json", "folds_1203.py")
+fold_ok = True
+for fam in ("crop", "whole"):
+    for r in FJ[fam]:
+        others = {f"PathPlanning_{i}" for i in range(1, 9)} - {r["test"]}
+        fold_ok &= len(r["train"]) == 6 and len(r["selection"]) == 1 and set(r["train"]) | set(r["selection"]) == others
+crop_by_test = {}
+for r in FJ["crop"]:
+    crop_by_test.setdefault(r["test"], set()).add((tuple(r["train"]), tuple(r["selection"])))
+same = all(len(v) == 1 for v in crop_by_test.values()) and all(
+    {(tuple(w["train"]), tuple(w["selection"]))} == crop_by_test[w["test"]] for w in FJ["whole"])
+add("Methods; Fig. 2b", "Each test video: trained on six of the other seven multi-view videos, selected on the seventh; same folds for "
+    "both representations, both sizes (YOLO26m used the crop folds) and all seeds", "6 + 1",
+    f"fold structure {fold_ok}; same across seeds and representations {same}", fold_ok and same,
+    "folds_1203.json", "folds_1203.py")
+p8 = _orc("PathPlanning_8")
+pres = [fi for fi, ids in enumerate(p8["frame_gt_ids"]) if 1042 in ids]
+gapr = [(a, b) for a, b in zip(pres, pres[1:]) if b - a > 1]
+run = [g for g in gapr if g[0] < 92 < g[1]]
+add("Fig. 1 caption", "PP8 frames at 1.3, 6.1 and 11.3 s; bunch 1042 annotated in a and c, not in b; out of the annotation for 6.2 s",
+    "1.3; 6.1; 11.3; 6.2 s", f"{20 / 15:.2f}; {92 / 15:.2f}; {170 / 15:.2f}; in a/b/c {[i in pres for i in (20, 92, 170)]}; gap {run}",
+    (hu(20 / 15, 1), hu(92 / 15, 1), hu(170 / 15, 1)) == (1.3, 6.1, 11.3) and [i in pres for i in (20, 92, 170)] == [True, False, True]
+    and len(run) == 1 and hu((run[0][1] - run[0][0] - 1) / 15, 1) == 6.2,
+    "runs/oracle_cadence_1119/botsort_gmc/PathPlanning_8_d1_o0.json (frame_gt_ids)", "extract_fig_frames_1203.py")
+
 out_csv = RES / "claims_pa_1121.csv"
 with out_csv.open("w", newline="") as fh:
     wtr = csv.DictWriter(fh, fieldnames=list(rows[0]))
